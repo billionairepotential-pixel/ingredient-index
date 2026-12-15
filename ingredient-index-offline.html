@@ -126,6 +126,19 @@ main .wrap{padding:16px 20px 60px}
 .prec{margin:4px 0 8px;padding:8px 10px;border:1px dashed #bfe3dc;border-radius:9px;background:#f6fbfa}
 .prec b{font-size:13px;color:var(--teal-d)}
 .prec p{margin:2px 0 6px;font-size:12.5px;color:var(--muted)}
+#ms{position:fixed;inset:0;z-index:30;background:rgba(10,20,35,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+#ms .vbox{max-height:100%;display:flex;flex-direction:column;width:min(640px,100%)}
+.msbody{flex:1;overflow:auto;padding:12px 16px}
+.msopt{border:1px solid #dbe4ee;border-radius:10px;padding:8px 12px;margin:0 0 12px;display:flex;flex-direction:column;gap:6px}
+.msopt legend{font-size:13px;font-weight:700;color:var(--teal-d);padding:0 4px}
+.msopt label,.msl label{display:flex;gap:8px;align-items:flex-start;font-size:14px;cursor:pointer}
+.msopt input,.msl input{width:18px;height:18px;margin-top:1px;flex:none}
+.mshd{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mshd b{flex:1}
+.mshd .vbtn{padding:4px 10px;font-size:13px}
+.msl{display:flex;flex-direction:column;gap:2px}
+.msl label{padding:7px 8px;border-radius:8px}.msl label:hover{background:#f1f6f9}
+.msl small{display:block;color:var(--muted);font-size:12px}
+.msbtn{margin-left:8px}
 .hide{display:none!important}
 @media (max-width:600px){h1{font-size:22px}.grid{grid-template-columns:1fr}}
 @media (max-width:700px){.bar{position:static}.letters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:12px}.letters a{flex:none}.tabs{flex:1 1 100%}.tabs button{flex:1}}
@@ -253,6 +266,23 @@ main .wrap{padding:16px 20px 60px}
   </div>
 </div>
 
+<div id="ms" class="hide" role="dialog" aria-modal="true" aria-labelledby="mst">
+  <div class="vbox">
+    <div class="vhead"><h2 id="mst">Send to WhatsApp</h2><button class="vbtn" id="msx">Close</button></div>
+    <div class="msbody">
+      <fieldset class="msopt"><legend>For each product, include</legend>
+        <label><input type="checkbox" id="mo-f" checked> Label pictures (flyers &amp; supplement facts)</label>
+        <label><input type="checkbox" id="mo-b" checked> Benefits card</label>
+        <label><input type="checkbox" id="mo-r"> Research card</label>
+        <label id="mo-iw"><input type="checkbox" id="mo-i"> <span id="mo-il"></span></label>
+      </fieldset>
+      <div class="mshd"><b>Products</b><button class="vbtn" id="msall">Select all</button><button class="vbtn" id="msnone">Clear</button></div>
+      <div id="msl" class="msl"></div>
+    </div>
+    <div class="vfoot"><span class="vmsg" id="msm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="mss">Share</button><button class="vbtn" id="msd">Download</button></span></span></div>
+  </div>
+</div>
+
 <div id="sc" class="hide" role="dialog" aria-modal="true" aria-labelledby="sct">
   <div class="vbox">
     <div class="vhead"><h2 id="sct">Share card</h2><button class="vbtn" id="scx">Close</button></div>
@@ -303,7 +333,7 @@ function ingCard(x,showO){
     const f=p[2].length?' title="Form: '+esc(p[2].join('; '))+'"':'';
     const am=amtOf(p[3]);return `<button class="chip p${p[1]?' o':''}" data-p="${p[0]}"${f}>${esc(P[p[0]].n)}${am?`<span class="amt">${esc(am)}</span>`:''}</button>`}).join('');
   const alt='';
-  return `<div class="card" id="i${x.id}"><h3><span>${esc(x.n)}</span><span class="badge">${ps.length} product${ps.length>1?'s':''}</span></h3>${alt}${ingEv(x)}${precLine(x)}<div class="chips">${chips}</div>${canCmp(x)?`<button class="cmpbtn" data-c="${x.id}">Compare amounts</button>`:''}</div>`;
+  return `<div class="card" id="i${x.id}"><h3><span>${esc(x.n)}</span><span class="badge">${ps.length} product${ps.length>1?'s':''}</span></h3>${alt}${ingEv(x)}${precLine(x)}<div class="chips">${chips}</div>${canCmp(x)?`<button class="cmpbtn" data-c="${x.id}">Compare amounts</button>`:''}<button class="cmpbtn${canCmp(x)?' msbtn':''}" data-ms="${x.id}">Send to WhatsApp</button></div>`;
 }
 const TOPN=HT.o, TOPL=HT.l, TOPD=HT.d;
 const TCNT={};P.forEach(x=>(x.h||[]).forEach(t=>TCNT[t[0]]=(TCNT[t[0]]||0)+1));
@@ -630,6 +660,56 @@ document.addEventListener('click',e=>{
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;
   if(/^r\d+$/.test(h))goRes(+h.slice(1));else if(/^p\d+$/.test(h))jump('prod',h);else if(/^t-/.test(h)&&TOPL[h.slice(2)])openTopic(h.slice(2))}
 
+let msX=null,msFiles=null,msKey='',msFocus=null,msMiss=0;
+const msSkip=()=>msMiss?` (${msMiss} could not be loaded; check your connection and try again for those)`:'';
+const $ms=s=>document.querySelector(s);
+function msOpen(id){msX=I[id];msFocus=document.activeElement;msFiles=null;
+  const ps=msX.p,ev=(RES.ie[msX.id]||[]).filter(k=>EV[k].st.length);
+  $ms('#mst').textContent='Send to WhatsApp: '+msX.n;
+  $ms('#mo-iw').classList.toggle('hide',!ev.length);$ms('#mo-i').checked=false;
+  $ms('#mo-il').textContent=ev.length?'Research card for '+(ev.length>1?'this ingredient ('+ev.map(k=>EV[k].n).join(', ')+')':EV[ev[0]].n):'';
+  $ms('#msl').innerHTML=ps.map(p=>{const x=P[p[0]],am=amtOf(p[3]);
+    return `<label><input type="checkbox" value="${x.id}"${ps.length<=3&&!p[1]?' checked':''}><span>${esc(x.n)}<small>${[am,p[1]?'listed under other ingredients':'',x.f.length?x.f.length+' label picture'+(x.f.length>1?'s':''):'no label pictures'].filter(Boolean).map(esc).join(' · ')}</small></span></label>`}).join('');
+  msCount();$ms('#ms').classList.remove('hide');document.body.style.overflow='hidden';$ms('#msx').focus()}
+function msClose(){$ms('#ms').classList.add('hide');document.body.style.overflow='';if(msFocus)msFocus.focus()}
+function msJobs(){const o={f:$ms('#mo-f').checked,b:$ms('#mo-b').checked,r:$ms('#mo-r').checked},jobs=[];
+  if($ms('#mo-i').checked)(RES.ie[msX.id]||[]).filter(k=>EV[k].st.length).forEach(k=>jobs.push({c:'r:'+k}));
+  [...document.querySelectorAll('#msl input:checked')].forEach(cb=>{const x=P[+cb.value],ks=PE(x.id).filter(k=>EV[k].st.length),fb=RES.fb[x.id]||[];
+    if(o.f)x.f.forEach((p,i)=>jobs.push({ix:p[0],name:shName(x.n,p[1],i+1)}));
+    if(o.b&&(fb.length||ks.length))jobs.push({c:'p:'+x.id});
+    if(o.r&&ks.length)jobs.push({c:'pr:'+x.id})});
+  return jobs}
+function msCount(){const n=msJobs().length;msFiles=null;
+  $ms('#msm').textContent=n?n+' picture'+(n>1?'s':'')+' selected'+(n>30?' (WhatsApp may only take 30 at a time)':''):'Tick at least one product.';
+  $ms('#mss').disabled=$ms('#msd').disabled=!n}
+async function msBuild(){const jobs=msJobs(),key=JSON.stringify(jobs);if(msFiles&&msKey===key)return msFiles;
+  $ms('#msm').textContent='Preparing '+jobs.length+' picture'+(jobs.length>1?'s':'')+'…';
+  const one=j=>j.c?cardFile(j.c).then(r=>r.file):toJpg(j.ix,j.name);
+  const got=await Promise.all(jobs.map(j=>one(j).catch(()=>one(j)).catch(()=>null)));
+  const files=got.filter(Boolean);msMiss=got.length-files.length;if(!files.length)throw new Error('none');
+  if(!msMiss){msFiles=files;msKey=key}return files}
+function msText(){let t=msX.n+' – '+[...document.querySelectorAll('#msl input:checked')].map(cb=>P[+cb.value].n).join(', ');
+  if(/^https?:/.test(location.protocol))t+='\n'+location.origin+location.pathname;return t}
+function msDownload(files){files.forEach((fl,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=fl.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},i*400))}
+async function msShare(){const b=[$ms('#mss'),$ms('#msd')];b.forEach(x=>x.disabled=true);
+  try{const files=await msBuild();
+    if(navigator.canShare&&navigator.canShare({files})){
+      try{await navigator.share({files,text:msText()});$ms('#msm').textContent='Shared '+files.length+' picture'+(files.length>1?'s':'')+'.'+msSkip()}
+      catch(e){if(e.name==='NotAllowedError')$ms('#msm').textContent='Ready. Tap Share again.';else if(e.name==='AbortError')$ms('#msm').textContent='';else throw e}
+    }else{msDownload(files);$ms('#msm').textContent='Saved '+files.length+' picture'+(files.length>1?'s':'')+' to your downloads. Attach them in WhatsApp.'+msSkip()}
+  }catch(e){$ms('#msm').textContent='Sharing did not work here. Try Download instead.'}
+  b.forEach(x=>x.disabled=false)}
+async function msDl(){const b=[$ms('#mss'),$ms('#msd')];b.forEach(x=>x.disabled=true);
+  try{const files=await msBuild();msDownload(files);$ms('#msm').textContent='Saved '+files.length+' picture'+(files.length>1?'s':'')+' to your downloads.'+msSkip()}
+  catch(e){$ms('#msm').textContent='Could not prepare the pictures.'}
+  b.forEach(x=>x.disabled=false)}
+$ms('#msx').onclick=msClose;$ms('#mss').onclick=msShare;$ms('#msd').onclick=msDl;
+$ms('#msall').onclick=()=>{document.querySelectorAll('#msl input').forEach(c=>c.checked=true);msCount()};
+$ms('#msnone').onclick=()=>{document.querySelectorAll('#msl input').forEach(c=>c.checked=false);msCount()};
+$ms('#ms').addEventListener('change',msCount);
+$ms('#ms').addEventListener('click',e=>{if(e.target.id==='ms')msClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$ms('#ms').classList.contains('hide'))msClose()});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(b){e.preventDefault();msOpen(+b.dataset.ms)}},true);
 render();route();addEventListener('hashchange',route);
 </script>
 </body>
