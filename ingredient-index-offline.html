@@ -494,7 +494,7 @@ function prodExtra(x){
   const fb=RES.fb[x.id]||[], ks=PE(x.id); let h='';
   if(fb.length){const pts=[...new Set(fb.flatMap(f=>f[1]))];
     h+=`<details class="fbx"><summary>Benefits from the flyer <span class="csub">${pts.length}</span></summary><ul class="fbl">${pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="src">From: ${esc([...new Set(fb.map(f=>f[0]))].join('; '))}</p></details>`}
-  if(ks.length) h+=`<details class="prx"><summary>Research behind its ingredients <span class="csub">${ks.length}</span></summary><div class="rl">${ks.map(k=>`<button class="rlink" data-r="${k}">${rDot(EV[k].r)}<b>${esc(EV[k].n)}:</b> ${esc(EV[k].s)} <span class="rr">${RN[EV[k].r]}</span></button>`).join('')}</div></details>`;
+  if(ks.length) h+=`<details class="prx"><summary>Research behind its ingredients <span class="csub">${ks.length}</span></summary><div class="rl">${ks.map(k=>`<button class="rlink" data-r="${k}">${rDot(EV[k].r)}<b>${esc(EV[k].n)}:</b> ${esc(EV[k].s)} <span class="rr">${RN[EV[k].r]}</span></button>`).join('')}</div>${ks.some(k=>EV[k].st.length)?`<button class="sharebtn" data-sc="pr:${x.id}">Share research card</button>`:''}</details>`;
   if(fb.length||ks.length) h+=`<button class="sharebtn" data-sc="p:${x.id}">Share benefits card</button>`;
   return h}
 function resCard(e){
@@ -585,6 +585,11 @@ function cardSpec(id){
     return {name:e.n+' research',kicker:'What the research shows',title:e.n,badge:[RN[e.r],e.r],sub:'Studied for: '+e.s,
       blocks:e.st.map(t=>({text:t[5],sub:'Source: '+cite(t)+' · PubMed '+t[0],r:e.r})),
       qr:pmURL(e.st[0][0]),qrLabel:'Scan to read the study',srcLines:e.st.map(t=>'pubmed.ncbi.nlm.nih.gov/'+t[0]+'  ·  '+cite(t)),link:SITE+'#r'+e.id}}
+  if(ty==='pr'){const x=P[+v],ks=PE(x.id).filter(k=>EV[k].st.length),sh=ks.slice(0,6);
+    const bl=sh.map(k=>{const e=EV[k],t=e.st[0];return {head:e.n+' · '+RN[e.r],text:t[5],sub:'Source: '+cite(t)+' · PubMed '+t[0],r:e.r}});
+    if(ks.length>sh.length)bl.push({text:`+ ${ks.length-sh.length} more ingredient${ks.length-sh.length>1?'s':''} with research on the website (scan the code)`,r:'D'});
+    return {name:x.n+' ingredient research',kicker:'Research behind its ingredients',title:x.n,badge:null,sub:'',blocks:bl,
+      qr:SITE+'#p'+x.id,qrLabel:'Scan for every study and the label',srcLines:sh.slice(0,5).map(k=>'pubmed.ncbi.nlm.nih.gov/'+EV[k].st[0][0]+'  ·  '+EV[k].n),link:SITE+'#p'+x.id}}
   if(ty==='p'){const x=P[+v],fb=RES.fb[x.id]||[],ks=PE(x.id).filter(k=>EV[k].st.length);
     const pts=[...new Set(fb.flatMap(f=>f[1]))];
     const bl=[];
