@@ -710,7 +710,32 @@ $ms('#ms').addEventListener('change',msCount);
 $ms('#ms').addEventListener('click',e=>{if(e.target.id==='ms')msClose()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$ms('#ms').classList.contains('hide'))msClose()});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(b){e.preventDefault();msOpen(+b.dataset.ms)}},true);
-render();route();addEventListener('hashchange',route);
+/* ---------- browser Back button ---------- */
+let hNav=false,hAfter=null;
+try{history.scrollRestoration='manual'}catch(e){}
+const OVS=[['ms','#ms',msClose],['sc','#sc',closeSC],['v','#viewer',closeV],['c','#cmp',closeCmp]];
+const ovOpen=()=>OVS.filter(o=>!document.querySelector(o[1]).classList.contains('hide')).map(o=>o[0]);
+const hView=()=>({t:tab,tp:tab==='top'?curTopic:null});
+let hSt;addEventListener('scroll',()=>{clearTimeout(hSt);hSt=setTimeout(()=>{if(hNav||ovOpen().length||!history.state)return;try{history.replaceState({...history.state,y:scrollY},'')}catch(e){}},150)},{passive:true});
+function hPush(s){if(hNav)return;clearTimeout(hSt);history.pushState(s,'',location.pathname+location.search)}
+function hViewPush(){const s=hView(),c=history.state;if(c&&!(c.ovs||[]).length&&c.t===s.t&&c.tp===s.tp)return;hPush(s)}
+const _show=show;show=function(t){_show(t);hViewPush()};
+document.addEventListener('click',e=>{if(e.target.closest('#tback'))hViewPush()});
+function hOv(open,n){return function(...a){const r=open.apply(this,a);if(!hNav){const o=ovOpen(),prev=((history.state&&history.state.ovs)||[]).filter(x=>o.includes(x)&&x!==n);hPush({...hView(),ovs:[...prev,n]})}return r}}
+function hClose(close,n){return function(...a){const ovs=(history.state&&history.state.ovs)||[],k=ovs.indexOf(n);
+  if(!hNav&&k>=0){history.go(-(ovs.length-k));return}return close.apply(this,a)}}
+openV=hOv(openV,'v');openCmp=hOv(openCmp,'c');openSC=hOv(openSC,'sc');msOpen=hOv(msOpen,'ms');
+closeV=hClose(closeV,'v');closeCmp=hClose(closeCmp,'c');closeSC=hClose(closeSC,'sc');msClose=hClose(msClose,'ms');
+$('#vx').onclick=()=>closeV();$('#cx').onclick=()=>closeCmp();$('#scx').onclick=()=>closeSC();$('#msx').onclick=()=>msClose();
+const _vg=$('#vg').onclick;$('#vg').onclick=()=>{const i=vp,ovs=(history.state&&history.state.ovs)||[];
+  if(ovs.length){hAfter=()=>jump('prod','p'+i);history.go(-ovs.length)}else _vg()};
+addEventListener('popstate',e=>{const s=e.state||{t:'ing',tp:null};hNav=true;
+  try{const keep=s.ovs||[];OVS.forEach(o=>{if(!keep.includes(o[0])&&!document.querySelector(o[1]).classList.contains('hide'))o[2]()});
+    if(s.t!==tab||(s.t==='top'&&(s.tp||null)!==curTopic)){if(s.t==='top')curTopic=s.tp||null;$('#q').value='';_show(s.t);if(!hAfter)scrollTo({top:s.y||0,behavior:'instant'})}
+  }finally{hNav=false}
+  if(hAfter){const f=hAfter;hAfter=null;f()}});
+hNav=true;render();route();hNav=false;try{history.replaceState(hView(),'')}catch(e){}
+addEventListener('hashchange',route);
 </script>
 </body>
 </html>
