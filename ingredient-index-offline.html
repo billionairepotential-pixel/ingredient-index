@@ -71,6 +71,11 @@ main .wrap{padding:16px 20px 60px}
 .vhint{font-size:12px;color:var(--muted);margin-left:8px}
 .vimg img{max-width:100%;max-height:calc(96vh - 150px);object-fit:contain;border-radius:8px;image-rendering:auto}
 .vfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.vbtn.share{background:#25d366;border-color:#25d366;color:#fff;font-weight:600}
+.vbtn.share:disabled{opacity:.6;cursor:default}
+.vact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.vgrp{display:flex;gap:6px;flex-wrap:wrap}
+.vmsg{font-size:12px;color:var(--muted);margin-left:6px}
 .vcap{font-size:13px;color:var(--muted)}
 .vbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;color:var(--ink)}
 .vbtn:hover{border-color:var(--teal)}
@@ -176,8 +181,8 @@ main .wrap{padding:16px 20px 60px}
   <div class="vbox">
     <div class="vhead"><h2 id="vt"></h2><span class="vhint">Click the picture to zoom</span><button class="vbtn" id="vx" aria-label="Close">Close</button></div>
     <div class="vimg" id="vbox"></div>
-    <div class="vfoot"><span class="vcap" id="vc"></span>
-      <span><button class="vbtn" id="vp">Previous</button> <button class="vbtn" id="vn">Next</button> <button class="vbtn pri" id="vg">See ingredients</button></span></div>
+    <div class="vfoot"><span><span class="vcap" id="vc"></span><span class="vmsg" id="vm" role="status"></span></span>
+      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vs" title="Share this picture to WhatsApp or another app">Share</button><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span></div>
   </div>
 </div>
 
@@ -265,7 +270,34 @@ let vp=-1,vk=0;
 function drawV(){const x=P[vp],f=x.f;$('#vbox').classList.remove('zoom');$('#vbox').scrollTop=0;$('#vt').textContent=x.n;
   if(!f.length){$('#vi').removeAttribute('src');$('#vi').alt='No picture available';$('#vc').textContent='No picture available for this product yet.';}
   else{$('#vi').src=IMG[f[vk][0]];$('#vi').alt=x.n;$('#vc').textContent=(f.length>1?`Page ${vk+1} of ${f.length}: `:'')+f[vk][1];}
-  $('#vp').disabled=vk<=0;$('#vn').disabled=vk>=f.length-1;$('#vp').classList.toggle('hide',f.length<2);$('#vn').classList.toggle('hide',f.length<2);}
+  $('#vp').disabled=vk<=0;$('#vn').disabled=vk>=f.length-1;$('#vp').classList.toggle('hide',f.length<2);$('#vn').classList.toggle('hide',f.length<2);$('#vs').classList.toggle('hide',!f.length);$('#vsa').classList.toggle('hide',f.length<2);shMsg('');if(f.length)prepShare();}
+const JPG={},JPGP={};
+function shName(n,c,i){return (n+' '+c.split(' · ')[0]+' '+i).replace(/[^A-Za-z0-9\- ]+/g,'').trim().replace(/\s+/g,'-')+'.jpg'}
+function toJpg(ix,name){if(JPG[ix])return Promise.resolve(JPG[ix]);if(JPGP[ix])return JPGP[ix];
+  return JPGP[ix]=new Promise((ok,no)=>{const im=new Image();const to=setTimeout(()=>{delete JPGP[ix];im.src='';no(new Error('timeout'))},20000);im.onload=()=>{clearTimeout(to);const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0);
+    c.toBlob(b=>{if(!b){delete JPGP[ix];return no(new Error('convert'))}JPG[ix]=new File([b],name,{type:'image/jpeg'});ok(JPG[ix])},'image/jpeg',.9)};
+    im.onerror=()=>{clearTimeout(to);delete JPGP[ix];no(new Error('load'))};im.src=IMG[ix]})}
+function prepShare(){const x=P[vp];x.f.forEach((p,i)=>toJpg(p[0],shName(x.n,p[1],i+1)).catch(()=>{}))}
+function shMsg(t){$('#vm').textContent=t;clearTimeout(shMsg.t);if(t)shMsg.t=setTimeout(()=>$('#vm').textContent='',6000)}
+async function shareV(all){const x=P[vp],f=x.f;if(!f.length)return;
+  const pages=all?f.map((p,i)=>[p,i+1]):[[f[vk],vk+1]];
+  const ready=pages.every(([p])=>JPG[p[0]]);
+  const btns=[$('#vs'),$('#vsa')];btns.forEach(b=>b.disabled=true);
+  try{
+    const files=ready?pages.map(([p])=>JPG[p[0]]):await Promise.all(pages.map(([p,i])=>toJpg(p[0],shName(x.n,p[1],i))));
+    let text=x.n+(all?'':' – '+f[vk][1].split(' · ')[0]);
+    if(/^https?:/.test(location.protocol))text+='\n'+location.origin+location.pathname;
+    if(navigator.canShare&&navigator.canShare({files})){
+      try{await navigator.share({files,text})}
+      catch(e){if(e.name==='NotAllowedError')shMsg('Ready. Tap Share again.');else if(e.name!=='AbortError')throw e}
+    }else{
+      files.forEach((fl,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=fl.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},i*400));
+      shMsg(files.length>1?`Saved ${files.length} pictures to your downloads. Attach them in WhatsApp.`:'Saved the picture to your downloads. Attach it in WhatsApp.');
+    }
+  }catch(e){shMsg('Sharing did not work here. Press and hold the picture to save it instead.')}
+  finally{btns.forEach(b=>b.disabled=false)}}
+$('#vs').onclick=()=>shareV(false);$('#vsa').onclick=()=>shareV(true);
 let lastFocus=null;
 function openV(i){vp=i;vk=0;lastFocus=document.activeElement;drawV();$('#viewer').classList.remove('hide');document.body.style.overflow='hidden';$('#vx').focus();}
 function closeV(){$('#viewer').classList.add('hide');document.body.style.overflow=$('#cmp').classList.contains('hide')?'':'hidden';if(lastFocus)lastFocus.focus();}
