@@ -698,7 +698,7 @@ function msJobs(){const o={f:$ms('#mo-f').checked,b:$ms('#mo-b').checked,r:$ms('
   [...document.querySelectorAll('#msl input:checked')].forEach(cb=>{const x=P[+cb.value],ks=PE(x.id).filter(k=>EV[k].st.length),fb=RES.fb[x.id]||[];
     if(o.f)x.f.forEach((p,i)=>jobs.push({ix:p[0],name:shName(x.n,p[1],i+1)}));
     if(o.b&&(fb.length||ks.length))jobs.push({c:'p:'+x.id});
-    if(o.r&&ks.length)jobs.push({c:'pr:'+x.id})});
+    if(o.r&&PE(x.id).length){const n=scPages('pr:'+x.id);for(let i=0;i<n;i++)jobs.push({c:'pr:'+x.id+(n>1?':'+i:'')})}});
   return jobs}
 function msCount(){const n=msJobs().length;msFiles=null;
   $ms('#msm').textContent=n?n+' picture'+(n>1?'s':'')+' selected'+(n>30?' (WhatsApp may only take 30 at a time)':''):'Tick at least one product.';
