@@ -126,6 +126,8 @@ main .wrap{padding:16px 20px 60px}
 .prec{margin:4px 0 8px;padding:8px 10px;border:1px dashed #bfe3dc;border-radius:9px;background:#f6fbfa}
 .prec b{font-size:13px;color:var(--teal-d)}
 .prec p{margin:2px 0 6px;font-size:12.5px;color:var(--muted)}
+.scpg{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.scpg .vbtn{padding:4px 12px}
 #ms{position:fixed;inset:0;z-index:30;background:rgba(10,20,35,.72);display:flex;align-items:center;justify-content:center;padding:14px}
 #ms .vbox{max-height:100%;display:flex;flex-direction:column;width:min(640px,100%)}
 .msbody{flex:1;overflow:auto;padding:12px 16px}
@@ -287,7 +289,7 @@ main .wrap{padding:16px 20px 60px}
   <div class="vbox">
     <div class="vhead"><h2 id="sct">Share card</h2><button class="vbtn" id="scx">Close</button></div>
     <div class="scimg"><img id="sci" alt=""></div>
-    <div class="vfoot"><span class="vmsg" id="scm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="scs">Share</button><button class="vbtn" id="scd">Download</button><button class="vbtn" id="scl">Copy link</button></span></span></div>
+    <div class="vfoot"><span class="scpg hide" id="scpg"><button class="vbtn" id="scpp" aria-label="Previous page">‹</button><span id="scpn"></span><button class="vbtn" id="scpx" aria-label="Next page">›</button></span><span class="vmsg" id="scm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="scs">Share</button><button class="vbtn" id="scd">Download</button><button class="vbtn" id="scl">Copy link</button></span></span></div>
   </div>
 </div>
 
@@ -524,7 +526,7 @@ function prodExtra(x){
   const fb=RES.fb[x.id]||[], ks=PE(x.id); let h='';
   if(fb.length){const pts=[...new Set(fb.flatMap(f=>f[1]))];
     h+=`<details class="fbx"><summary>Benefits from the flyer <span class="csub">${pts.length}</span></summary><ul class="fbl">${pts.map(t=>`<li>${esc(t)}</li>`).join('')}</ul><p class="src">From: ${esc([...new Set(fb.map(f=>f[0]))].join('; '))}</p></details>`}
-  if(ks.length) h+=`<details class="prx"><summary>Research behind its ingredients <span class="csub">${ks.length}</span></summary><div class="rl">${ks.map(k=>`<button class="rlink" data-r="${k}">${rDot(EV[k].r)}<b>${esc(EV[k].n)}:</b> ${esc(EV[k].s)} <span class="rr">${RN[EV[k].r]}</span></button>`).join('')}</div>${ks.some(k=>EV[k].st.length)?`<button class="sharebtn" data-sc="pr:${x.id}">Share research card</button>`:''}</details>`;
+  if(ks.length) h+=`<details class="prx"><summary>Research behind its ingredients <span class="csub">${ks.length}</span></summary><div class="rl">${ks.map(k=>`<button class="rlink" data-r="${k}">${rDot(EV[k].r)}<b>${esc(EV[k].n)}:</b> ${esc(EV[k].s)} <span class="rr">${RN[EV[k].r]}</span></button>`).join('')}</div>${ks.length?`<button class="sharebtn" data-sc="pr:${x.id}">Share research card</button>`:''}</details>`;
   if(fb.length||ks.length) h+=`<button class="sharebtn" data-sc="p:${x.id}">Share benefits card</button>`;
   return h}
 function resCard(e){
@@ -615,11 +617,11 @@ function cardSpec(id){
     return {name:e.n+' research',kicker:'What the research shows',title:e.n,badge:[RN[e.r],e.r],sub:'Studied for: '+e.s,
       blocks:e.st.map(t=>({text:t[5],sub:'Source: '+cite(t)+' · PubMed '+t[0],r:e.r})),
       qr:pmURL(e.st[0][0]),qrLabel:'Scan to read the study',srcLines:e.st.map(t=>'pubmed.ncbi.nlm.nih.gov/'+t[0]+'  ·  '+cite(t)),link:SITE+'#r'+e.id}}
-  if(ty==='pr'){const x=P[+v],ks=PE(x.id).filter(k=>EV[k].st.length),sh=ks.slice(0,6);
-    const bl=sh.map(k=>{const e=EV[k],t=e.st[0];return {head:e.n+' · '+RN[e.r],text:t[5],sub:'Source: '+cite(t)+' · PubMed '+t[0],r:e.r}});
-    if(ks.length>sh.length)bl.push({text:`+ ${ks.length-sh.length} more ingredient${ks.length-sh.length>1?'s':''} with research on the website (scan the code)`,r:'D'});
-    return {name:x.n+' ingredient research',kicker:'Research behind its ingredients',title:x.n,badge:null,sub:'',blocks:bl,
-      qr:SITE+'#p'+x.id,qrLabel:'Scan for every study and the label',srcLines:sh.slice(0,5).map(k=>'pubmed.ncbi.nlm.nih.gov/'+EV[k].st[0][0]+'  ·  '+EV[k].n),link:SITE+'#p'+x.id}}
+  if(ty==='pr'){const x=P[+v],ks=PE(x.id),pg=+(id.split(':')[2]||0),n=Math.max(1,Math.ceil(ks.length/4)),sh=ks.slice(pg*4,pg*4+4);
+    const sf=e=>'Studied for '+e.s.charAt(0).toLowerCase()+e.s.slice(1)+'.';
+    const bl=sh.map(k=>{const e=EV[k],t=e.st[0];return t?{head:e.n+' · '+RN[e.r],text:sf(e)+' '+t[5],sub:'Source: '+cite(t)+' · PubMed '+t[0],r:e.r}:{head:e.n+' · '+RN[e.r],text:sf(e),r:e.r}});
+    return {name:x.n+' ingredient research'+(n>1?' page '+(pg+1):''),kicker:'Research behind its ingredients'+(n>1?` · page ${pg+1} of ${n}`:''),title:x.n,badge:null,sub:'',blocks:bl,
+      qr:SITE+'#pr'+x.id,qrLabel:'Scan for every study and the label',srcLines:sh.filter(k=>EV[k].st.length).slice(0,5).map(k=>'pubmed.ncbi.nlm.nih.gov/'+EV[k].st[0][0]+'  ·  '+EV[k].n),link:SITE+'#pr'+x.id}}
   if(ty==='p'){const x=P[+v],fb=RES.fb[x.id]||[],ks=PE(x.id).filter(k=>EV[k].st.length);
     const pts=[...new Set(fb.flatMap(f=>f[1]))];
     const bl=[];
@@ -660,6 +662,25 @@ document.addEventListener('click',e=>{
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;
   if(/^r\d+$/.test(h))goRes(+h.slice(1));else if(/^p\d+$/.test(h))jump('prod',h);else if(/^t-/.test(h)&&TOPL[h.slice(2)])openTopic(h.slice(2))}
 
+/* ---------- multi-page product research card ---------- */
+const scPages=id=>{const [ty,v]=id.split(':');return ty==='pr'?Math.max(1,Math.ceil(PE(+v).length/4)):1};
+let scBase='',scPg=0,scN=1;
+function scPager(){$('#scpg').classList.toggle('hide',scN<2);$('#scpn').textContent=`Page ${scPg+1} of ${scN}`;$('#scpp').disabled=scPg<=0;$('#scpx').disabled=scPg>=scN-1}
+async function scShow(p){scPg=p;const want=scBase+(scN>1?':'+p:'');scId=want;scPager();
+  try{const r=await cardFile(want);if(scId!==want)return;$('#sci').src=r.url;$('#sci').alt=r.sp.title+' share card'}catch(e){$('#scm').textContent='Could not draw the card in this browser.'}}
+const _openSC=openSC;openSC=async function(id){scBase=id.split(':').slice(0,2).join(':');scN=scPages(scBase);scPg=0;scPager();
+  await _openSC(scBase+(scN>1?':0':''));
+  if(scN>1){$('#scm').textContent=`${scN} pages. Share or Download sends all of them.`;for(let i=1;i<scN;i++)cardFile(scBase+':'+i).catch(()=>{})}};
+$('#scpp').onclick=()=>{if(scPg>0)scShow(scPg-1)};$('#scpx').onclick=()=>{if(scPg<scN-1)scShow(scPg+1)};
+function scAll(){return Promise.all([...Array(scN)].map((_,i)=>cardFile(scN>1?scBase+':'+i:scBase)))}
+function scDlAll(rs){rs.forEach((r,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=r.url;a.download=r.file.name;document.body.appendChild(a);a.click();a.remove()},i*400))}
+$('#scs').onclick=async()=>{if(scN<2)return shareSC();const rs=await scAll(),files=rs.map(r=>r.file),sp=rs[0].sp,text=sp.title+' – Research behind its ingredients\n'+sp.link;
+  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files,text})}catch(e){if(e.name==='NotAllowedError')scMsg('Ready. Tap Share again.');else if(e.name!=='AbortError')scMsg('Sharing did not work here. Use Download instead.')}}
+  else{scDlAll(rs);scMsg(`Saved ${files.length} pages to your downloads. Attach them in WhatsApp.`)}};
+$('#scd').onclick=async()=>{if(scN<2)return dlSC();scDlAll(await scAll());scMsg(`Saved ${scN} pages to your downloads.`)};
+const _route=route;route=function(){const h=decodeURIComponent(location.hash.slice(1));
+  if(/^pr\d+$/.test(h)){const id=h.slice(2);jump('prod','p'+id);const d=document.querySelector('#p'+id+' .prx');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'instant'}),50)}return}
+  return _route()};
 let msX=null,msFiles=null,msKey='',msFocus=null,msMiss=0;
 const msSkip=()=>msMiss?` (${msMiss} could not be loaded; check your connection and try again for those)`:'';
 const $ms=s=>document.querySelector(s);
