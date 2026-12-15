@@ -661,7 +661,7 @@ document.addEventListener('click',e=>{
   const gp=e.target.closest('[data-gp]');if(gp){e.preventDefault();jump('prod','p'+gp.dataset.gp);return}
 },true);
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return;
-  if(/^r\d+$/.test(h))goRes(+h.slice(1));else if(/^p\d+$/.test(h)){const id='p'+LKI(h.slice(1));jump('prod',id);setTimeout(()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({block:'center',behavior:'instant'})},50)}else if(/^t-/.test(h)&&TOPL[h.slice(2)])openTopic(h.slice(2))}
+  if(/^r\d+$/.test(h))goRes(+h.slice(1));else if(/^p\d+$/.test(h)){const id='p'+LKI(h.slice(1));jump('prod',id);const go=()=>{const el=document.getElementById(id);if(el)el.scrollIntoView({block:'center',behavior:'instant'})};setTimeout(go,50);if(document.readyState!=='complete')addEventListener('load',()=>setTimeout(go,0),{once:true})}else if(/^t-/.test(h)&&TOPL[h.slice(2)])openTopic(h.slice(2))}
 
 /* ---------- multi-page product research card ---------- */
 const scPages=id=>{const [ty,v]=id.split(':');return ty==='pr'?Math.max(1,Math.ceil(PE(+v).length/4)):1};
