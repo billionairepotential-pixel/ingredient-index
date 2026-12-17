@@ -76,6 +76,10 @@ main .wrap{padding:16px 20px 60px}
 .vact{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .vgrp{display:flex;gap:6px;flex-wrap:wrap}
 .vmsg{font-size:12px;color:var(--muted);margin-left:6px}
+.lkrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end;width:100%}
+.lklbl{font-size:12.5px;color:var(--muted);margin-right:2px}
+.vbtn.wa{border-color:#25d366;color:#128c4a;font-weight:600}
+.vbtn.wa:hover{background:#e9fbf0}
 .vcap{font-size:13px;color:var(--muted)}
 .vbtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer;color:var(--ink)}
 .vbtn:hover{border-color:var(--teal)}
@@ -281,7 +285,7 @@ main .wrap{padding:16px 20px 60px}
       <div class="mshd"><b>Products</b><button class="vbtn" id="msall">Select all</button><button class="vbtn" id="msnone">Clear</button></div>
       <div id="msl" class="msl"></div>
     </div>
-    <div class="vfoot"><span class="vmsg" id="msm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="mss">Share</button><button class="vbtn" id="msd">Download</button></span></span></div>
+    <div class="vfoot"><span class="vmsg" id="msm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="mss">Share</button><button class="vbtn" id="msd">Download</button></span></span><div class="lkrow" data-lkc="ms"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
   </div>
 </div>
 
@@ -289,7 +293,7 @@ main .wrap{padding:16px 20px 60px}
   <div class="vbox">
     <div class="vhead"><h2 id="sct">Share card</h2><button class="vbtn" id="scx">Close</button></div>
     <div class="scimg"><img id="sci" alt=""></div>
-    <div class="vfoot"><span class="scpg hide" id="scpg"><button class="vbtn" id="scpp" aria-label="Previous page">‹</button><span id="scpn"></span><button class="vbtn" id="scpx" aria-label="Next page">›</button></span><span class="vmsg" id="scm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="scs">Share</button><button class="vbtn" id="scd">Download</button><button class="vbtn" id="scl">Copy link</button></span></span></div>
+    <div class="vfoot"><span class="scpg hide" id="scpg"><button class="vbtn" id="scpp" aria-label="Previous page">‹</button><span id="scpn"></span><button class="vbtn" id="scpx" aria-label="Next page">›</button></span><span class="vmsg" id="scm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="scs">Share</button><button class="vbtn" id="scd">Download</button></span></span><div class="lkrow" data-lkc="sc"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy" id="scl">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
   </div>
 </div>
 
@@ -298,7 +302,7 @@ main .wrap{padding:16px 20px 60px}
     <div class="vhead"><h2 id="vt"></h2><span class="vhint">Click the picture to zoom</span><button class="vbtn" id="vx" aria-label="Close">Close</button></div>
     <div class="vimg" id="vbox"></div>
     <div class="vfoot"><span><span class="vcap" id="vc"></span><span class="vmsg" id="vm" role="status"></span></span>
-      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vs" title="Share this picture to WhatsApp or another app">Share</button><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span></div>
+      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vs" title="Share this picture to WhatsApp or another app">Share</button><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span><div class="lkrow" data-lkc="v"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
   </div>
 </div>
 
@@ -652,7 +656,7 @@ async function shareSC(){const r=await cardFile(scId);const files=[r.file],text=
   else{dlSC();scMsg('Saved the card to your downloads. Attach it in WhatsApp.')}}
 function dlSC(){const r=CARD[scId];if(!r)return;const a=document.createElement('a');a.href=r.url;a.download=r.file.name;document.body.appendChild(a);a.click();a.remove()}
 $('#scx').onclick=closeSC;$('#scs').onclick=shareSC;$('#scd').onclick=dlSC;
-$('#scl').onclick=async()=>{const r=await cardFile(scId);try{await navigator.clipboard.writeText(r.sp.link);scMsg('Link copied.')}catch(e){scMsg(r.sp.link)}};
+$('#scl').onclick=null;const _scl=async()=>{const r=await cardFile(scId);try{await navigator.clipboard.writeText(r.sp.link);scMsg('Link copied.')}catch(e){scMsg(r.sp.link)}};
 $('#sc').addEventListener('click',e=>{if(e.target.id==='sc')closeSC()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sc').classList.contains('hide'))closeSC()});
 document.addEventListener('click',e=>{
@@ -756,6 +760,34 @@ addEventListener('popstate',e=>{const s=e.state||{t:'ing',tp:null};hNav=true;
     if(s.t!==tab||(s.t==='top'&&(s.tp||null)!==curTopic)){if(s.t==='top')curTopic=s.tp||null;$('#q').value='';_show(s.t);if(!hAfter)scrollTo({top:s.y||0,behavior:'instant'})}
   }finally{hNav=false}
   if(hAfter){const f=hAfter;hAfter=null;f()}});
+/* ---------- send a link (copy / WhatsApp / WhatsApp Web) ---------- */
+const lkEnc=s=>encodeURIComponent(s).replace(/\(/g,'%28').replace(/\)/g,'%29');
+const pLink=i=>SITE+'#p'+LKN[i];
+const iLink=x=>SITE+'#ing='+lkEnc(x.n);
+async function lkData(ctx){
+  if(ctx==='v'){const x=P[vp];return {url:pLink(vp),text:x.n+' – label and product pages\n'+pLink(vp)}}
+  if(ctx==='sc'){const r=await cardFile(scId),sp=r.sp,k=sp.kicker.split(' · page')[0];return {url:sp.link,text:sp.title+' – '+k+'\n'+sp.link}}
+  if(ctx==='ms'){const ps=[...document.querySelectorAll('#msl input:checked')].map(cb=>+cb.value);
+    let t=msX.n+(ps.length?' – products that contain it:\n'+ps.map(i=>'• '+P[i].n+'\n'+pLink(i)).join('\n'):'')+'\nAll products with '+msX.n+':\n'+iLink(msX);
+    return {url:iLink(msX),text:t,copy:t}}
+}
+function lkMsg(ctx,t){const m={v:'#vm',sc:'#scm',ms:'#msm'}[ctx];const el=document.querySelector(m);if(!el)return;el.textContent=t;clearTimeout(lkMsg.t);lkMsg.t=setTimeout(()=>{if(el.textContent===t)el.textContent=''},6000)}
+async function lkCopy(s){try{await navigator.clipboard.writeText(s);return true}catch(e){
+  const ta=document.createElement('textarea');ta.value=s;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-lk]');if(!b)return;e.preventDefault();
+  const ctx=b.closest('[data-lkc]').dataset.lkc;let d;
+  if(ctx==='ms'&&!msX)return;
+  const mob=matchMedia('(pointer:coarse)').matches,w=(b.dataset.lk==='copy'||(b.dataset.lk==='wa'&&mob))?null:window.open('','_blank');
+  try{d=await lkData(ctx)}catch(_){if(w)w.close();return lkMsg(ctx,'Could not make the link here.')}
+  if(b.dataset.lk==='copy'){const s=d.copy||d.url;lkMsg(ctx,await lkCopy(s)?(d.copy?'Message with links copied. Paste it anywhere.':'Link copied. Paste it anywhere.'):s);return}
+  const u=(b.dataset.lk==='wa'?'https://wa.me/?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(d.text);
+  if(w){try{w.opener=null}catch(_){}w.location.href=u}else location.href=u});
+const _route3=route;route=function(){const h=decodeURIComponent(location.hash.slice(1));
+  if(/^ing=/.test(h)){const n=norm(h.slice(4)),x=I.find(y=>norm(y.n)===n);if(x){$('#oth').checked=true;jump('ing','i'+x.id);
+    const go=()=>{const el=document.getElementById('i'+x.id);if(el)el.scrollIntoView({block:'center',behavior:'instant'})};setTimeout(go,50);
+    if(document.readyState!=='complete')addEventListener('load',()=>setTimeout(go,300),{once:true})}return}
+  return _route3()};
 hNav=true;render();route();hNav=false;try{history.replaceState(hView(),'')}catch(e){}
 addEventListener('hashchange',route);
 </script>
