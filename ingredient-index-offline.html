@@ -167,6 +167,14 @@ main .wrap{padding:16px 20px 60px}
 .rlink .rr{color:var(--muted);font-size:12px;white-space:nowrap}
 .rl{display:flex;flex-direction:column;gap:5px;margin:4px 0 6px}
 .fbl{margin:2px 0 4px;padding-left:18px;font-size:13.5px}.fbl li{margin:0 0 3px}
+.vbx summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--teal-d);margin:6px 0}
+.vgh{font-size:12.5px;font-weight:700;color:var(--navy);margin:8px 0 4px}
+.vl{display:flex;flex-direction:column;gap:5px;margin:0 0 6px}
+.vlink{display:flex;align-items:center;gap:9px;border:1px solid var(--line);background:#fbfdff;border-radius:9px;padding:5px 9px 5px 5px;font-size:13px;color:var(--ink);text-decoration:none}
+.vlink:hover{border-color:var(--teal);background:var(--teal-l)}
+.vlink img{width:80px;height:45px;object-fit:cover;border-radius:6px;flex:none;background:var(--gray-chip)}
+.vlink .vd{color:var(--muted);font-size:12px;white-space:nowrap;margin-left:auto;padding-left:6px}
+.vsrc{font-size:12px;color:var(--muted);margin:2px 0 4px}
 .src{font-size:12px;color:var(--muted);margin:0 0 6px}
 .sharebtn{margin-top:8px;border:0;background:var(--violet);color:#fff;border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .sharebtn:hover{filter:brightness(1.08)}
@@ -380,7 +388,7 @@ function prodCard(x,showO){
   const ch=l=>l.map(i=>{const am=amtOf(AM[x.id+'_'+i[0]]);return `<button class="chip" data-i="${i[0]}">${esc(I[i[0]].n)}${am?`<span class="amt">${esc(am)}</span>`:''}</button>`}).join('');
   const n=a.length+(showO?o.length:0);
   return `<div class="card" id="p${x.id}"><h3><span><button class="pname" data-v="${x.id}">${esc(x.n)}</button></span><span class="badge">${n} ingredient${n!==1?'s':''}</span></h3>
-  ${topChips(x)}${prodExtra(x)}${x.sv.length?`<p class="serv">Serving size: ${esc(x.sv.join(' / '))}</p>`:''}
+  ${topChips(x)}${prodExtra(x)}${prodVids(x)}${x.sv.length?`<p class="serv">Serving size: ${esc(x.sv.join(' / '))}</p>`:''}
   ${a.length?`<div class="chips">${ch(a)}</div>`:''}
   ${showO&&o.length?`<p class="lh">Other ingredients</p><div class="chips">${ch(o)}</div>`:''}</div>`;
 }
@@ -528,6 +536,9 @@ const rBadge=r=>`<span class="rbadge r${r}">${RN[r]}</span>`;
 const rDot=r=>`<span class="rdot r${r}" aria-hidden="true"></span>`;
 function ingEv(x){const ks=RES.ie[x.id];if(!ks)return '';
   return `<div class="ievi">${ks.map(k=>`<button class="rlink" data-r="${k}">${rDot(EV[k].r)}<b>Research:</b> ${esc(EV[k].s)} <span class="rr">${RN[EV[k].r]}</span></button>`).join('')}</div>`}
+const VIDG=[{"t": "What Is Glutathione? The Master Antioxidant Explained", "v": [["BBuwTNTmqsc", "Complete version", "12:34"], ["JiI9SNZ-Nz0", "Part 1 of 4: What It Is and Why It Matters", "3:32"], ["DWIjAjm9jSk", "Part 2 of 4: Where It Is Found and Oxidative Stress", "2:56"], ["zommtgYFyAA", "Part 3 of 4: Detox, Inflammation and Immune Support", "4:03"], ["9M7g9L8Yx0U", "Part 4 of 4: DNA Repair and Signs of Depletion", "3:01"]]}, {"t": "Glutathione Explained (5-part series)", "v": [["3DJvkGBgKNc", "Part 1 of 5: What Is Glutathione?", "3:14"], ["wGDzr2RZby4", "Part 2 of 5: The Master Antioxidant", "3:22"], ["0poWarJJJIw", "Part 3 of 5: Why It Matters for Your Health", "4:03"], ["gU4lHGRDcSo", "Part 4 of 5: Immune System, Detox and Cancer", "4:38"], ["L9QYYAv2UEM", "Part 5 of 5: Inflammation and Chronic Illness", "6:13"]]}],PVID={"97": [0, 1], "101": [0, 1]};
+function prodVids(x){const gs=(PVID[x.id]||[]).map(g=>VIDG[g]);if(!gs.length)return '';const n=gs.reduce((a,g)=>a+g.v.length,0);
+  return `<details class="vbx"><summary>Glutathione videos <span class="csub">${n}</span></summary>${gs.map(g=>`<p class="vgh">${esc(g.t)}</p><div class="vl">${g.v.map(v=>`<a class="vlink" href="https://www.youtube.com/watch?v=${v[0]}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${esc(v[1])}</span><span class="vd">${v[2]}</span></a>`).join('')}</div>`).join('')}<p class="vsrc">On Robin Francis's YouTube channel. Opens in YouTube.</p></details>`}
 function prodExtra(x){
   const fb=RES.fb[x.id]||[], ks=PE(x.id); let h='';
   if(fb.length){const pts=[...new Set(fb.flatMap(f=>f[1]))];
