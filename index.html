@@ -76,7 +76,7 @@ main .wrap{padding:16px 20px 60px}
 .vvid{width:min(100%,calc((96vh - 150px)*16/9));aspect-ratio:16/9;margin:auto}
 .vvid iframe{width:100%;height:100%;border:0;border-radius:8px;display:block;background:#000}
 .vplay{all:unset;box-sizing:border-box;position:relative;display:block;width:100%;height:100%;cursor:pointer;border-radius:8px;overflow:hidden;background:var(--navy)}
-.vplay img{width:100%;height:100%;object-fit:cover;display:block}
+.vimg .vplay img{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;display:block;border-radius:0;cursor:pointer}
 .vplay:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .vpi{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.94);color:var(--teal-d);font-size:30px;display:flex;align-items:center;justify-content:center;padding-left:6px;box-sizing:border-box;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 .vplay:hover .vpi{background:#fff;color:var(--teal)}
@@ -516,7 +516,7 @@ drawV=function(){vStop();const x=P[vp],f=x.f,n=vCount();
   d.innerHTML=`<button class="vplay" type="button" aria-label="Play video: ${esc(t)}"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" onerror="this.remove()"><span class="vpi" aria-hidden="true">&#9654;</span><span class="vpt">${esc(t)}</span></button>`;
   d.querySelector('.vplay').onclick=()=>{
     if(!/^https?:/.test(location.protocol)){window.open(url,'_blank','noopener');return}
-    d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`};
+    d.innerHTML=`<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1" title="${esc(t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`};
   box.appendChild(d);
   $('#vc').innerHTML=`Page ${n} of ${n}: Video · <a href="${url}" target="_blank" rel="noopener">Watch on YouTube</a>`;
   $('#vp').disabled=vk<=0;$('#vn').disabled=true;$('#vp').classList.toggle('hide',n<2);$('#vn').classList.toggle('hide',n<2);
