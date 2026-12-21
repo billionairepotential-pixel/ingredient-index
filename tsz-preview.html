@@ -40,7 +40,7 @@ label.tog{display:flex;gap:6px;align-items:center;cursor:pointer;white-space:now
 .letters a.off{background:var(--gray-chip);color:var(--muted);pointer-events:none}
 main .wrap{padding:16px 20px 60px}
 .count{color:var(--muted);margin:2px 0 12px;font-size:calc(14px*var(--ts,1))}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(340px*var(--ts,1))),1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(340px*(1 + (var(--ts,1) - 1)*.5))),1fr));gap:12px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;scroll-margin-top:calc(80px*var(--ts,1))}
 .card.flash{box-shadow:0 0 0 3px var(--violet)}
 .card h3{margin:0 0 2px;font-size:calc(16px*var(--ts,1));display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -127,7 +127,7 @@ main .wrap{padding:16px 20px 60px}
 #totop.show{opacity:1;transform:none;pointer-events:auto}
 #totop:focus-visible{outline:3px solid var(--teal-l);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){#totop{transition:none}}
-.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(230px*var(--ts,1))),1fr));gap:12px}
+.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(230px*(1 + (var(--ts,1) - 1)*.5))),1fr));gap:12px}
 .ttile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:4px}
 .ttile:hover{border-color:var(--teal);box-shadow:0 2px 10px rgba(15,118,110,.12)}
 .ttile:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
@@ -201,7 +201,7 @@ main .wrap{padding:16px 20px 60px}
 #sc .scimg img{max-width:100%;height:auto;max-height:70vh;box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .pp-brand{flex-wrap:wrap}
 .tsz{margin-left:auto;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:4px 6px}
-.tsz .tsl{font-size:calc(12px*var(--ts,1));font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:0 4px;color:#e6f3f1}
+.tsz .tsl{display:inline;border:0;margin:0;font-size:calc(12px*var(--ts,1));font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:0 4px;color:#e6f3f1}
 .tsz button{min-width:40px;min-height:36px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:8px;font:inherit;font-weight:700;line-height:1;cursor:pointer;padding:0 8px}
 .tsz button:hover{background:rgba(255,255,255,.22)}
 .tsz button:focus-visible{outline:3px solid #a9e3a4;outline-offset:2px}
