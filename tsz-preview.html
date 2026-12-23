@@ -210,7 +210,7 @@ main .wrap{padding:16px 20px 60px}
 .tsz output{min-width:44px;text-align:center;font-size:13px;font-weight:600;color:#fff}
 @media (max-width:600px){.tsz{margin-left:0;width:100%;justify-content:center}}
 @media (max-width:700px){html.ts-up .tabs{flex-wrap:wrap}html.ts-up .tabs button{flex:1 1 auto}}
-@media (max-width:600px){.vbox{--ts:var(--tsv,1)}}
+@media (max-width:600px){.vbox{--ts:var(--tsv,1);font-size:calc(15px*var(--tsv,1))}}
 </style>
 <script>(function(){try{var v=parseFloat(localStorage.getItem('ppTextSize'));if([0.9,1,1.15,1.3,1.5].indexOf(v)>=0){document.documentElement.style.setProperty('--ts',v);document.documentElement.style.setProperty('--tsv',Math.min(v,1.15));document.documentElement.classList.toggle('ts-up',v>1)}}catch(e){}})();</script>
 
