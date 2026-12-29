@@ -333,7 +333,7 @@ button.chip.p::after{content:" \203A";font-weight:700;color:var(--violet)}
       <div class="mshd"><b>Products</b><button class="vbtn" id="msall">Select all</button><button class="vbtn" id="msnone">Clear</button></div>
       <div id="msl" class="msl"></div>
     </div>
-    <div class="vfoot"><span class="vmsg" id="msm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="mss">Share</button><button class="vbtn" id="msd">Download</button></span></span><div class="lkrow" data-lkc="ms"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
+    <div class="vfoot"><span class="vmsg" id="msm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="mss">Share</button><button class="vbtn" id="msd">Download</button></span></span><div class="lkrow" data-lkc="ms"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app on a phone, or WhatsApp Web on a computer">WhatsApp</button></div></div>
   </div>
 </div>
 
@@ -341,7 +341,7 @@ button.chip.p::after{content:" \203A";font-weight:700;color:var(--violet)}
   <div class="vbox">
     <div class="vhead"><h2 id="sct">Share card</h2><button class="vbtn" id="scx">Close</button></div>
     <div class="scimg"><img id="sci" alt=""></div>
-    <div class="vfoot"><span class="scpg hide" id="scpg"><button class="vbtn" id="scpp" aria-label="Previous page">‹</button><span id="scpn"></span><button class="vbtn" id="scpx" aria-label="Next page">›</button></span><span class="vmsg" id="scm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="scs">Share</button><button class="vbtn" id="scd">Download</button></span></span><div class="lkrow" data-lkc="sc"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy" id="scl">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
+    <div class="vfoot"><span class="scpg hide" id="scpg"><button class="vbtn" id="scpp" aria-label="Previous page">‹</button><span id="scpn"></span><button class="vbtn" id="scpx" aria-label="Next page">›</button></span><span class="vmsg" id="scm" role="status"></span><span class="vact"><span class="vgrp"><button class="vbtn share" id="scs">Share</button><button class="vbtn" id="scd">Download</button></span></span><div class="lkrow" data-lkc="sc"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy" id="scl">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app on a phone, or WhatsApp Web on a computer">WhatsApp</button></div></div>
   </div>
 </div>
 
@@ -350,7 +350,7 @@ button.chip.p::after{content:" \203A";font-weight:700;color:var(--violet)}
     <div class="vhead"><h2 id="vt"></h2><span class="vhint">Click the picture to zoom</span><button class="vbtn" id="vx" aria-label="Close">Close</button></div>
     <div class="vimg" id="vbox"></div>
     <div class="vfoot"><span><span class="vcap" id="vc"></span><span class="vmsg" id="vm" role="status"></span></span>
-      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span><div class="lkrow" data-lkc="v"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
+      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span><div class="lkrow" data-lkc="v"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app on a phone, or WhatsApp Web on a computer">WhatsApp</button></div></div>
   </div>
 </div>
 
@@ -836,7 +836,8 @@ addEventListener('popstate',e=>{const s=e.state||{t:'ing',tp:null};hNav=true;
     if(s.t!==tab||(s.t==='top'&&(s.tp||null)!==curTopic)){if(s.t==='top')curTopic=s.tp||null;$('#q').value='';_show(s.t);if(!hAfter)scrollTo({top:s.y||0,behavior:'instant'})}
   }finally{hNav=false}
   if(hAfter){const f=hAfter;hAfter=null;f()}});
-/* ---------- send a link (copy / WhatsApp / WhatsApp Web) ---------- */
+/* ---------- send a link (copy / WhatsApp: the app on phones and tablets, WhatsApp Web on computers) ---------- */
+const onPhone=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const lkEnc=s=>encodeURIComponent(s).replace(/\(/g,'%28').replace(/\)/g,'%29');
 const pLink=i=>SITE+'#p'+LKN[i];
 const iLink=x=>SITE+'#ing='+lkEnc(x.n);
@@ -859,11 +860,11 @@ async function lkCopy(s){try{await navigator.clipboard.writeText(s);return true}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-lk]');if(!b)return;e.preventDefault();
   const ctx=b.closest('[data-lkc]').dataset.lkc;let d;
   if(ctx==='ms'&&!msX)return;
-  const mob=matchMedia('(pointer:coarse)').matches,w=(b.dataset.lk==='copy'||(b.dataset.lk==='wa'&&mob))?null:window.open('','_blank');
+  const mob=onPhone(),w=(b.dataset.lk==='copy'||(b.dataset.lk==='wa'&&mob))?null:window.open('','_blank');
   try{d=await lkData(ctx)}catch(_){if(w)w.close();return lkMsg(ctx,'Could not make the link here.')}
   if(b.dataset.lk==='copy'){const s=d.copy||d.url;lkBox(b.closest('.lkrow'),s);
     lkMsg(ctx,await lkCopy(s)?(d.copy?'Copied. The message is also in the box below.':'Copied. The link is also in the box below.'):'Select the text in the box below and copy it.');return}
-  const u=(b.dataset.lk==='wa'?'https://wa.me/?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(d.text);
+  const u=(onPhone()?'https://wa.me/?text=':'https://web.whatsapp.com/send?text=')+encodeURIComponent(d.text);
   if(w){try{w.opener=null}catch(_){}w.location.href=u}else location.href=u});
 const _route3=route;route=function(){const h=decodeURIComponent(location.hash.slice(1));
   if(/^ing=/.test(h)){const n=norm(h.slice(4)),x=I.find(y=>norm(y.n)===n);if(x){$('#oth').checked=true;jump('ing','i'+x.id);
