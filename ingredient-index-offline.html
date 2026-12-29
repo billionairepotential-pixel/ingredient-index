@@ -63,6 +63,14 @@ main .wrap{padding:16px 20px 60px}
 .legend .chip{cursor:default}
 .empty{color:var(--muted);padding:30px;text-align:center}
 .pname{all:unset;cursor:pointer;color:var(--teal-d);text-decoration:underline;text-decoration-color:#9fd6cf;text-underline-offset:3px}
+.card h3 .pname{display:inline-flex;flex-direction:column;gap:3px;box-sizing:border-box;border:2px solid var(--teal);background:var(--teal-l);border-radius:10px;padding:8px 12px;text-decoration:none}
+.card h3 .pname .pn{text-decoration:underline;text-underline-offset:3px}
+.card h3 .pname .ptap{font-size:calc(14px*var(--ts,1));font-weight:600;color:var(--ink)}
+.card h3 .pname:hover{background:#fff}
+.tip{margin:0 0 12px;padding:10px 14px;border-left:5px solid var(--teal);border-radius:8px;background:var(--teal-l);color:var(--ink);font-size:calc(17px*var(--ts,1));font-weight:600}
+button.chip.p{border:1.5px solid var(--violet);padding:6px 11px;font-size:calc(14px*var(--ts,1));font-weight:600}
+button.chip.p.o{border-style:dashed}
+button.chip.p::after{content:" \203A";font-weight:700;color:var(--violet)}
 .pname:hover,.pname:focus-visible{color:var(--violet);outline:2px solid var(--teal);outline-offset:2px;border-radius:4px}
 #viewer{position:fixed;inset:0;z-index:50;background:rgba(11,36,64,.86);display:flex;align-items:center;justify-content:center;padding:16px}
 #viewer.hide{display:none}
@@ -248,11 +256,13 @@ main .wrap{padding:16px 20px 60px}
 
 <main><div class="wrap">
   <section id="v-ing">
-    <div class="legend"><span><span class="chip p">Product</span> listed as an ingredient</span><span><span class="chip p o">Product</span> listed under other / inactive ingredients</span><span>Click a product to see its label</span></div>
+    <div class="legend"><span><span class="chip p">Product</span> listed as an ingredient</span><span><span class="chip p o">Product</span> listed under other / inactive ingredients</span></div>
+    <p class="tip">Click any product name to see its pictures and label.</p>
     <p class="count" id="c-ing"></p>
     <div class="grid" id="g-ing"></div>
   </section>
   <section id="v-prod" class="hide">
+    <p class="tip">Click any product name to see its pictures and label.</p>
     <p class="count" id="c-prod"></p>
     <div class="grid" id="g-prod"></div>
   </section>
@@ -340,7 +350,7 @@ main .wrap{padding:16px 20px 60px}
     <div class="vhead"><h2 id="vt"></h2><span class="vhint">Click the picture to zoom</span><button class="vbtn" id="vx" aria-label="Close">Close</button></div>
     <div class="vimg" id="vbox"></div>
     <div class="vfoot"><span><span class="vcap" id="vc"></span><span class="vmsg" id="vm" role="status"></span></span>
-      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vs" title="Share this picture to WhatsApp or another app">Share</button><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span><div class="lkrow" data-lkc="v"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
+      <span class="vact"><span class="vgrp"><button class="vbtn share" id="vsa" title="Share every page for this product">Share all pages</button></span><span class="vgrp"><button class="vbtn" id="vp">Previous</button><button class="vbtn" id="vn">Next</button><button class="vbtn pri" id="vg">See ingredients</button></span></span><div class="lkrow" data-lkc="v"><span class="lklbl">Or send a link:</span><button class="vbtn" data-lk="copy">Copy link</button><button class="vbtn wa" data-lk="wa" title="Opens the WhatsApp app (on a computer, WhatsApp asks which to use)">WhatsApp</button><button class="vbtn wa" data-lk="waw" title="Opens web.whatsapp.com in a new tab">WhatsApp Web</button></div></div>
   </div>
 </div>
 
@@ -416,7 +426,7 @@ function prodCard(x,showO){
   const a=x.i.filter(i=>!i[1]), o=x.i.filter(i=>i[1]);
   const ch=l=>l.map(i=>{const am=amtOf(AM[x.id+'_'+i[0]]);return `<button class="chip" data-i="${i[0]}">${esc(I[i[0]].n)}${am?`<span class="amt">${esc(am)}</span>`:''}</button>`}).join('');
   const n=a.length+(showO?o.length:0);
-  return `<div class="card" id="p${x.id}"><h3><span><button class="pname" data-v="${x.id}">${esc(x.n)}</button></span><span class="badge">${n} ingredient${n!==1?'s':''}</span></h3>
+  return `<div class="card" id="p${x.id}"><h3><span><button class="pname" data-v="${x.id}"><span class="pn">${esc(x.n)}</span>${x.f.length?'<span class="ptap">Click here for pictures&nbsp;›</span>':''}</button></span><span class="badge">${n} ingredient${n!==1?'s':''}</span></h3>
   ${topChips(x)}${prodExtra(x)}${prodVids(x)}${x.sv.length?`<p class="serv">Serving size: ${esc(x.sv.join(' / '))}</p>`:''}
   ${a.length?`<div class="chips">${ch(a)}</div>`:''}
   ${showO&&o.length?`<p class="lh">Other ingredients</p><div class="chips">${ch(o)}</div>`:''}</div>`;
@@ -472,7 +482,7 @@ let vp=-1,vk=0;
 function drawV(){const x=P[vp],f=x.f;$('#vbox').classList.remove('zoom');$('#vbox').scrollTop=0;$('#vt').textContent=x.n;
   if(!f.length){$('#vi').removeAttribute('src');$('#vi').alt='No picture available';$('#vc').textContent='No picture available for this product yet.';}
   else{$('#vi').src=IMG[f[vk][0]];$('#vi').alt=x.n;$('#vc').textContent=(f.length>1?`Page ${vk+1} of ${f.length}: `:'')+f[vk][1];}
-  $('#vp').disabled=vk<=0;$('#vn').disabled=vk>=f.length-1;$('#vp').classList.toggle('hide',f.length<2);$('#vn').classList.toggle('hide',f.length<2);$('#vs').classList.toggle('hide',!f.length);$('#vsa').classList.toggle('hide',f.length<2);shMsg('');if(f.length)prepShare();}
+  $('#vp').disabled=vk<=0;$('#vn').disabled=vk>=f.length-1;$('#vp').classList.toggle('hide',f.length<2);$('#vn').classList.toggle('hide',f.length<2);$('#vsa').classList.toggle('hide',!f.length);$('#vsa').textContent=f.length>1?'Share all pages':'Share picture';shMsg('');if(f.length)prepShare();}
 const JPG={},JPGP={};
 function shName(n,c,i){return (n+' '+c.split(' · ')[0]+' '+i).replace(/[^A-Za-z0-9\- ]+/g,'').trim().replace(/\s+/g,'-')+'.jpg'}
 function toJpg(ix,name){if(JPG[ix])return Promise.resolve(JPG[ix]);if(JPGP[ix])return JPGP[ix];
@@ -482,24 +492,24 @@ function toJpg(ix,name){if(JPG[ix])return Promise.resolve(JPG[ix]);if(JPGP[ix])r
     im.onerror=()=>{clearTimeout(to);delete JPGP[ix];no(new Error('load'))};im.src=IMG[ix]})}
 function prepShare(){const x=P[vp];x.f.forEach((p,i)=>toJpg(p[0],shName(x.n,p[1],i+1)).catch(()=>{}))}
 function shMsg(t){$('#vm').textContent=t;clearTimeout(shMsg.t);if(t)shMsg.t=setTimeout(()=>$('#vm').textContent='',6000)}
-async function shareV(all){const x=P[vp],f=x.f;if(!f.length)return;
-  const pages=all?f.map((p,i)=>[p,i+1]):[[f[vk],vk+1]];
+async function shareV(){const x=P[vp],f=x.f;if(!f.length)return;
+  const pages=f.map((p,i)=>[p,i+1]);
   const ready=pages.every(([p])=>JPG[p[0]]);
-  const btns=[$('#vs'),$('#vsa')];btns.forEach(b=>b.disabled=true);
+  const btns=[$('#vsa')];btns.forEach(b=>b.disabled=true);
   try{
     const files=ready?pages.map(([p])=>JPG[p[0]]):await Promise.all(pages.map(([p,i])=>toJpg(p[0],shName(x.n,p[1],i))));
-    let text=x.n+(all?'':' – '+f[vk][1].split(' · ')[0]);
-    if(/^https?:/.test(location.protocol))text+='\n'+location.origin+location.pathname;
+    let text=x.n+'\n\n*Click the image'+(f.length>1?'s':'')+' to view.*'; /* *stars* = bold in WhatsApp */
+    if(/^https?:/.test(location.protocol))text+='\n*Click the link to view other products:*\n'+location.origin+location.pathname;
     if(navigator.canShare&&navigator.canShare({files})){
       try{await navigator.share({files,text})}
-      catch(e){if(e.name==='NotAllowedError')shMsg('Ready. Tap Share again.');else if(e.name!=='AbortError')throw e}
+      catch(e){if(e.name==='NotAllowedError')shMsg('Ready. Tap '+$('#vsa').textContent+' again.');else if(e.name!=='AbortError')throw e}
     }else{
       files.forEach((fl,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(fl);a.download=fl.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},i*400));
       shMsg(files.length>1?`Saved ${files.length} pictures to your downloads. Attach them in WhatsApp.`:'Saved the picture to your downloads. Attach it in WhatsApp.');
     }
   }catch(e){shMsg('Sharing did not work here. Press and hold the picture to save it instead.')}
   finally{btns.forEach(b=>b.disabled=false)}}
-$('#vs').onclick=()=>shareV(false);$('#vsa').onclick=()=>shareV(true);
+$('#vsa').onclick=shareV;
 const smooth=matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 $('#letters').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();
   const el=document.getElementById(a.getAttribute('href').slice(1));if(!el)return;
@@ -534,7 +544,7 @@ drawV=function(){vStop();const x=P[vp],f=x.f,n=vCount();
   box.appendChild(d);
   $('#vc').innerHTML=`Page ${n} of ${n}: Video · <a href="${url}" target="_blank" rel="noopener">Watch on YouTube</a>`;
   $('#vp').disabled=vk<=0;$('#vn').disabled=true;$('#vp').classList.toggle('hide',n<2);$('#vn').classList.toggle('hide',n<2);
-  $('#vs').classList.add('hide');$('#vsa').classList.toggle('hide',f.length<2);shMsg('')};
+  $('#vsa').classList.toggle('hide',!f.length);$('#vsa').textContent=f.length>1?'Share all pages':'Share picture';shMsg('')};
 $('#vn').onclick=()=>{if(vk<vCount()-1){vk++;drawV()}};
 new MutationObserver(()=>{if($('#viewer').classList.contains('hide'))vStop()}).observe($('#viewer'),{attributes:true,attributeFilter:['class']});
 $('#vg').onclick=()=>{const i=vp;closeV();if(!$('#cmp').classList.contains('hide'))closeCmp();jump('prod','p'+i)};
